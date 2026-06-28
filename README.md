@@ -100,16 +100,9 @@ For example, a broad query like “论文研究问题是什么？” retrieves o
 ## Quick Start
 
 ```powershell
-cd D:\ruiverse\ai-research-assistant
+cd ai-research-assistant
 python -m pip install -r requirements.txt
-python -m streamlit run app.py
-```
-
-If your network requires a proxy:
-
-```powershell
-$env:HTTP_PROXY="http://127.0.0.1:7897"
-$env:HTTPS_PROXY="http://127.0.0.1:7897"
+streamlit run app.py
 ```
 
 ## LLM Configuration
