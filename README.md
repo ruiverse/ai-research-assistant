@@ -1,0 +1,163 @@
+# AI Research Assistant
+
+科研文献智能分析与复现 Agent  
+RAG Agent for Scientific Literature Analysis & Experiment Planning
+
+> 面向科研论文调研、精读判断和实验复现规划的 RAG Agent 原型。项目支持 PDF 解析、文本切分、论文内容检索、基于 DeepSeek / OpenAI-compatible API 的问答生成、论文结构化总结，以及针对 PDF 噪声的 chunk 类型识别与过滤。
+
+## Features
+
+- **PDF parsing**: extract full text and page-level text from research papers with PyMuPDF.
+- **Chunking**: split extracted text into overlapping chunks for retrieval.
+- **Retrieval**: support keyword retrieval, local TF-IDF vector retrieval, and hybrid retrieval.
+- **RAG Q&A**: generate grounded answers from retrieved paper chunks via OpenAI-compatible LLM APIs.
+- **Structured summary**: summarize research question, data, method, metrics, conclusions, and reproducibility challenges.
+- **PDF noise filtering**: classify chunks as `body`, `reference`, `metadata`, `numeric_table`, `formula`, or `low_text`, then retrieve only suitable chunk types for each query intent.
+- **Testing**: unit tests cover retrieval, chunk classification, prompt construction, LLM client behavior, and summary generation.
+
+## Why This Project
+
+科研调研时常需要快速阅读大量遥感、行星科学和 AI 论文，判断论文是否值得精读或复现，并整理方法、数据、指标和复现步骤。这个项目希望把这些重复流程工具化：
+
+1. 上传论文 PDF
+2. 自动解析和切分文本
+3. 检索与问题相关的论文片段
+4. 基于片段生成可追溯回答
+5. 输出结构化论文笔记和后续复现计划
+
+## Current Status
+
+当前版本：**MVP 0.4**
+
+已完成：
+
+- PDF 上传与文本提取
+- overlapping chunk 文本切分
+- 关键词检索、本地 TF-IDF 向量检索、混合检索
+- DeepSeek API / OpenAI-compatible RAG 问答闭环
+- 论文结构化总结
+- chunk 内容类型识别与 PDF 噪声过滤
+- 40+ unit tests
+
+后续计划：
+
+- 接入真实 embedding 检索
+- 增加实验复现计划生成
+- 优化 Streamlit 页面与截图展示
+- 增加工具调用模块，例如遥感影像元数据读取
+
+## Architecture
+
+```text
+PDF upload
+  -> PyMuPDF text extraction
+  -> overlapping chunk splitting
+  -> chunk type classification
+  -> keyword / TF-IDF / hybrid retrieval
+  -> RAG context construction
+  -> LLM answer generation
+```
+
+核心模块：
+
+```text
+src/
+├── pdf_parser.py        # PDF text extraction
+├── text_splitter.py     # overlapping chunk splitting
+├── retriever.py         # keyword retrieval + chunk classification
+├── vector_retriever.py  # local TF-IDF vector retrieval
+├── rag_context.py       # RAG context and prompt construction
+├── rag_qa.py            # RAG answer generation
+├── llm_client.py        # OpenAI-compatible chat completion client
+├── paper_summary.py     # structured paper summary
+└── prompts.py           # prompt templates
+```
+
+## Chunk Noise Filtering
+
+PDF extraction often introduces non-body text such as references, author affiliations, funding statements, formula fragments, and table residues. This project uses rule-based chunk classification before retrieval:
+
+| Type | Meaning |
+|---|---|
+| `body` | Main paper content |
+| `reference` | Bibliography and citation list |
+| `metadata` | Author, affiliation, funding, license, dates |
+| `numeric_table` | Numeric table or figure residue |
+| `formula` | Equation and formula fragments |
+| `low_text` | Very short or low-density layout fragments |
+
+For example, a broad query like “论文研究问题是什么？” retrieves only `body` chunks, while a formula-related query can include `formula` chunks.
+
+## Tech Stack
+
+- Python
+- Streamlit
+- PyMuPDF
+- TF-IDF / cosine similarity
+- DeepSeek API or other OpenAI-compatible chat completion APIs
+- pytest
+
+## Quick Start
+
+```powershell
+cd D:\ruiverse\ai-research-assistant
+python -m pip install -r requirements.txt
+python -m streamlit run app.py
+```
+
+If your network requires a proxy:
+
+```powershell
+$env:HTTP_PROXY="http://127.0.0.1:7897"
+$env:HTTPS_PROXY="http://127.0.0.1:7897"
+```
+
+## LLM Configuration
+
+The app works without an API key for PDF parsing, chunking, and retrieval. To enable RAG answers and structured summaries, set an OpenAI-compatible API configuration.
+
+DeepSeek example:
+
+```powershell
+$env:DEEPSEEK_API_KEY="your_deepseek_api_key"
+$env:DEEPSEEK_BASE_URL="https://api.deepseek.com"
+$env:DEEPSEEK_MODEL="deepseek-v4-flash"
+python -m streamlit run app.py
+```
+
+OpenAI example:
+
+```powershell
+$env:LLM_API_KEY="your_openai_api_key"
+$env:LLM_BASE_URL="https://api.openai.com/v1"
+$env:LLM_MODEL="gpt-4o-mini"
+python -m streamlit run app.py
+```
+
+Do not commit API keys or `.env` files.
+
+## Tests
+
+```powershell
+python -m pytest
+```
+
+Current local status:
+
+```text
+48 passed
+```
+
+## Project Notes
+
+This is a portfolio-oriented AI Agent project. It is designed to demonstrate the core engineering path of a research-paper RAG system:
+
+- document parsing
+- chunking
+- retrieval
+- context construction
+- grounded LLM generation
+- result traceability
+- PDF noise handling
+
+The current TF-IDF vector retrieval is a lightweight local baseline. It can be upgraded to embedding retrieval with sentence-transformers, Chroma, FAISS, or remote embedding APIs.
