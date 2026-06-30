@@ -29,6 +29,35 @@ st.markdown(
         padding-top: 2rem;
         max-width: 1180px;
     }
+    .hero {
+        padding: 1.15rem 1.25rem;
+        border: 1px solid #e5e7eb;
+        border-radius: 8px;
+        background: #fbfdff;
+        margin-bottom: 1rem;
+    }
+    .hero-title {
+        font-size: 2.05rem;
+        font-weight: 760;
+        line-height: 1.2;
+        margin-bottom: 0.35rem;
+    }
+    .hero-subtitle {
+        color: #4b5563;
+        font-size: 1rem;
+        line-height: 1.65;
+        margin-bottom: 0.65rem;
+    }
+    .chip {
+        display: inline-block;
+        padding: 0.22rem 0.55rem;
+        margin: 0.12rem 0.18rem 0.12rem 0;
+        border: 1px solid #dbe4ee;
+        border-radius: 999px;
+        color: #374151;
+        background: #ffffff;
+        font-size: 0.78rem;
+    }
     .section-title {
         font-size: 1.05rem;
         font-weight: 700;
@@ -70,6 +99,15 @@ st.markdown(
         font-size: 0.85rem;
         margin-bottom: 0.5rem;
     }
+    .workflow {
+        padding: 0.75rem 0.85rem;
+        border: 1px solid #e5e7eb;
+        border-radius: 8px;
+        background: #ffffff;
+        color: #374151;
+        font-size: 0.9rem;
+        line-height: 1.65;
+    }
     </style>
     """,
     unsafe_allow_html=True,
@@ -83,12 +121,38 @@ def render_text_block(text: str, max_height: int = 520) -> None:
         unsafe_allow_html=True,
     )
 
+st.sidebar.title("AI Research Assistant")
+st.sidebar.caption("MVP 0.5")
+st.sidebar.markdown(
+    """
+    **工作流**
 
-st.title("AI Research Assistant")
-st.caption("科研文献智能分析与复现 Agent - MVP 0.5")
+    1. PDF 解析
+    2. Overlapping chunk 切分
+    3. 噪声片段识别
+    4. 关键词 / TF-IDF / 混合检索
+    5. RAG 问答、结构化总结、复现计划
+    """
+)
+st.sidebar.markdown("**适合测试的问题**")
+st.sidebar.markdown("- 论文研究问题是什么？\n- 使用了什么数据或样本？\n- 方法和模型是什么？\n- 评价指标是什么？\n- 这篇论文如何复现？")
 
 st.markdown(
-    "上传一篇科研论文 PDF，完成文本提取、文本切分、内容检索、噪声过滤、结构化总结、复现计划生成和基于论文片段的 RAG 问答。"
+    """
+    <div class="hero">
+        <div class="hero-title">AI Research Assistant</div>
+        <div class="hero-subtitle">
+            科研文献智能分析与复现 Agent。上传论文 PDF 后，系统会完成文本解析、chunk 切分、检索召回、RAG 问答、结构化总结和实验复现计划生成。
+        </div>
+        <span class="chip">PDF parsing</span>
+        <span class="chip">Hybrid retrieval</span>
+        <span class="chip">RAG Q&A</span>
+        <span class="chip">Paper summary</span>
+        <span class="chip">Reproduction plan</span>
+        <span class="chip">PDF noise filtering</span>
+    </div>
+    """,
+    unsafe_allow_html=True,
 )
 
 uploaded_file = st.file_uploader("上传 PDF 论文", type=["pdf"])
@@ -106,6 +170,15 @@ except Exception as exc:  # pragma: no cover - Streamlit UI guard
     st.stop()
 
 chunks = split_text(result.full_text)
+
+st.markdown(
+    """
+    <div class="workflow">
+        当前论文已完成解析和切分。下方可以先查看文档信息与文本预览，再生成结构化总结、复现计划，或在论文内容检索区提出具体问题。
+    </div>
+    """,
+    unsafe_allow_html=True,
+)
 
 left, right = st.columns([1, 2])
 
@@ -130,44 +203,58 @@ with right:
     preview_chars = st.slider("预览字符数", min_value=1000, max_value=12000, value=4000, step=1000)
     render_text_block(result.full_text[:preview_chars], max_height=440)
 
-st.subheader("论文结构化总结")
-summary_chars = st.slider("总结使用字符数", min_value=3000, max_value=20000, value=10000, step=1000)
-if st.button("生成论文结构化总结"):
-    try:
-        config = load_llm_config()
-        with st.spinner("正在生成论文结构化总结..."):
-            summary = summarize_paper(result.full_text, config=config, max_chars=summary_chars)
-        st.markdown(summary)
-    except LLMConfigError as exc:
-        st.warning(
-            f"{exc}\n\n"
-            "请先在启动 Streamlit 的 PowerShell 里设置 `LLM_API_KEY`、`LLM_BASE_URL` 和 `LLM_MODEL`。"
-        )
-    except LLMRequestError as exc:
-        st.error(str(exc))
+summary_tab, plan_tab = st.tabs(["论文结构化总结", "实验复现计划"])
 
-st.subheader("实验复现计划")
-plan_chars = st.slider("复现计划使用字符数", min_value=3000, max_value=24000, value=12000, step=1000)
-if st.button("生成实验复现计划"):
-    try:
-        config = load_llm_config()
-        with st.spinner("正在生成实验复现计划..."):
-            plan = generate_reproduction_plan(result.full_text, config=config, max_chars=plan_chars)
-        st.markdown(plan)
-    except LLMConfigError as exc:
-        st.warning(
-            f"{exc}\n\n"
-            "请先在启动 Streamlit 的 PowerShell 里设置 `DEEPSEEK_API_KEY` 或其他 OpenAI-compatible API 环境变量。"
-        )
-    except LLMRequestError as exc:
-        st.error(str(exc))
+with summary_tab:
+    summary_chars = st.slider("总结使用字符数", min_value=3000, max_value=20000, value=10000, step=1000)
+    if st.button("生成论文结构化总结"):
+        try:
+            config = load_llm_config()
+            with st.spinner("正在生成论文结构化总结..."):
+                summary = summarize_paper(result.full_text, config=config, max_chars=summary_chars)
+            st.markdown(summary)
+        except LLMConfigError as exc:
+            st.warning(
+                f"{exc}\n\n"
+                "请先在启动 Streamlit 的 PowerShell 里设置 `LLM_API_KEY`、`LLM_BASE_URL` 和 `LLM_MODEL`。"
+            )
+        except LLMRequestError as exc:
+            st.error(str(exc))
+
+with plan_tab:
+    plan_chars = st.slider("复现计划使用字符数", min_value=3000, max_value=24000, value=12000, step=1000)
+    if st.button("生成实验复现计划"):
+        try:
+            config = load_llm_config()
+            with st.spinner("正在生成实验复现计划..."):
+                plan = generate_reproduction_plan(result.full_text, config=config, max_chars=plan_chars)
+            st.markdown(plan)
+        except LLMConfigError as exc:
+            st.warning(
+                f"{exc}\n\n"
+                "请先在启动 Streamlit 的 PowerShell 里设置 `DEEPSEEK_API_KEY` 或其他 OpenAI-compatible API 环境变量。"
+            )
+        except LLMRequestError as exc:
+            st.error(str(exc))
 
 st.subheader("论文内容检索")
-search_left, mode_col, search_right = st.columns([3, 1.2, 1])
+search_left, mode_col, search_right = st.columns([2.4, 1.2, 1])
 
 with search_left:
+    sample_query = st.selectbox(
+        "常用问题",
+        options=[
+            "自定义问题",
+            "论文研究问题是什么？",
+            "这篇论文使用了什么数据或样本？",
+            "主要方法和模型是什么？",
+            "评价指标和实验结果是什么？",
+            "这篇论文应该如何复现？",
+        ],
+    )
     query = st.text_input(
         "输入你想在论文中查找的问题或关键词",
+        value="" if sample_query == "自定义问题" else sample_query,
         placeholder="例如：使用了什么数据集？主要方法是什么？evaluation metrics",
     )
 
