@@ -39,12 +39,12 @@ RAG Agent for Scientific Literature Analysis & Experiment Planning
 - 论文结构化总结
 - 实验复现计划生成
 - chunk 内容类型识别与 PDF 噪声过滤
-- 40+ unit tests
+- 50+ unit tests
 
 后续计划：
 
 - 接入真实 embedding 检索
-- 增加实验复现计划生成
+- 增加引用定位和页码追踪
 - 优化 Streamlit 页面与截图展示
 - 增加工具调用模块，例如遥感影像元数据读取
 
@@ -141,7 +141,7 @@ python -m pytest
 Current local status:
 
 ```text
-51 passed locally
+51 tests passed locally
 ```
 
 ## Project Notes
