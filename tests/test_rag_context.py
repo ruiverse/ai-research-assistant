@@ -5,14 +5,20 @@ from src.text_splitter import TextChunk
 
 def test_build_rag_context_formats_retrieval_results():
     result = RetrievalResult(
-        chunk=TextChunk(chunk_id=3, text="The method uses Sentinel-2 data.", start_char=0, end_char=32),
+        chunk=TextChunk(
+            chunk_id=3,
+            text="The method uses Sentinel-2 data.",
+            start_char=0,
+            end_char=32,
+            page_numbers=(2,),
+        ),
         score=4.25,
         matched_terms=["sentinel-2"],
     )
 
     context = build_rag_context([result])
 
-    assert "[Chunk 3 | score=4.25]" in context
+    assert "[Chunk 3 | pages=2 | score=4.25]" in context
     assert "Sentinel-2 data" in context
 
 
@@ -39,5 +45,5 @@ def test_build_rag_prompt_includes_question_and_context():
     prompt = build_rag_prompt("What metrics are used?", [result])
 
     assert "What metrics are used?" in prompt
-    assert "[Chunk 2 | score=3.50]" in prompt
+    assert "[Chunk 2 | pages=unknown | score=3.50]" in prompt
     assert "accuracy and F1 score" in prompt

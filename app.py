@@ -12,7 +12,7 @@ from src.rag_context import build_rag_context, build_rag_prompt
 from src.rag_qa import answer_question
 from src.llm_client import LLMConfigError, LLMRequestError, load_llm_config
 from src.retriever import classify_chunk, retrieve_relevant_chunks
-from src.text_splitter import split_text
+from src.text_splitter import split_page_texts
 from src.vector_retriever import retrieve_hybrid_chunks, retrieve_vector_chunks
 
 
@@ -169,7 +169,7 @@ except Exception as exc:  # pragma: no cover - Streamlit UI guard
     st.error(f"PDF 解析失败：{exc}")
     st.stop()
 
-chunks = split_text(result.full_text)
+chunks = split_page_texts(result.pages)
 
 st.markdown(
     """
@@ -308,8 +308,13 @@ if query:
                 st.error(str(exc))
 
         for result_index, item in enumerate(retrieval_results, start=1):
+            page_label = (
+                "Pages " + ", ".join(str(page) for page in item.chunk.page_numbers)
+                if item.chunk.page_numbers
+                else "Pages unknown"
+            )
             with st.expander(
-                f"相关片段 {result_index} · Chunk {item.chunk.chunk_id} · Score {item.score:.2f}",
+                f"相关片段 {result_index} · Chunk {item.chunk.chunk_id} · {page_label} · Score {item.score:.2f}",
                 expanded=result_index == 1,
             ):
                 matched_terms = ", ".join(item.matched_terms)
@@ -317,7 +322,7 @@ if query:
                 st.markdown(
                     f"""
                     <div class="result-card">
-                        <div class="result-meta">内容类型：{html.escape(content_type)} · 匹配词项：{html.escape(matched_terms)}</div>
+                        <div class="result-meta">来源：{html.escape(page_label)} · 内容类型：{html.escape(content_type)} · 匹配词项：{html.escape(matched_terms)}</div>
                         <div class="reader-block" style="max-height: 300px;">{html.escape(item.chunk.text)}</div>
                     </div>
                     """,
@@ -350,7 +355,12 @@ with chunk_tab:
             index=0,
         )
         selected_chunk = next(chunk for chunk in chunks if chunk.chunk_id == selected_chunk_id)
-        st.caption(f"字符范围：{selected_chunk.start_char} - {selected_chunk.end_char}")
+        selected_pages = (
+            ", ".join(str(page) for page in selected_chunk.page_numbers)
+            if selected_chunk.page_numbers
+            else "未知"
+        )
+        st.caption(f"页码：{selected_pages} · 字符范围：{selected_chunk.start_char} - {selected_chunk.end_char}")
         render_text_block(selected_chunk.text, max_height=360)
     else:
         st.warning("当前 PDF 没有提取到可切分文本。")

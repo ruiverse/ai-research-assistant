@@ -14,7 +14,12 @@ def build_rag_context(results: list[RetrievalResult], max_chars: int = 4000) -> 
     used_chars = 0
 
     for item in results:
-        header = f"[Chunk {item.chunk.chunk_id} | score={item.score:.2f}]"
+        page_label = (
+            "pages=" + ",".join(str(page) for page in item.chunk.page_numbers)
+            if item.chunk.page_numbers
+            else "pages=unknown"
+        )
+        header = f"[Chunk {item.chunk.chunk_id} | {page_label} | score={item.score:.2f}]"
         body = item.chunk.text.strip()
         block = f"{header}\n{body}"
 
