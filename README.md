@@ -3,7 +3,7 @@
 科研文献智能分析与复现 Agent  
 RAG Agent for Scientific Literature Analysis & Experiment Planning
 
-> 面向科研论文调研、精读判断和实验复现规划的 RAG Agent 原型。项目支持 PDF 解析、文本切分、论文内容检索、基于 DeepSeek / OpenAI-compatible API 的问答生成、论文结构化总结，以及针对 PDF 噪声的 chunk 类型识别与过滤。
+> 面向科研论文调研、精读判断和实验复现规划的 RAG Agent 原型。项目支持 PDF 解析、文本切分、论文内容检索、基于 DeepSeek / OpenAI-compatible API 的问答生成、论文结构化总结、实验复现计划生成，以及针对 PDF 噪声的 chunk 类型识别与过滤。
 
 ## Features
 
@@ -12,6 +12,7 @@ RAG Agent for Scientific Literature Analysis & Experiment Planning
 - **Retrieval**: support keyword retrieval, local TF-IDF vector retrieval, and hybrid retrieval.
 - **RAG Q&A**: generate grounded answers from retrieved paper chunks via OpenAI-compatible LLM APIs.
 - **Structured summary**: summarize research question, data, method, metrics, conclusions, and reproducibility challenges.
+- **Reproduction plan**: generate experiment reproduction goals, data preparation, environment setup, implementation steps, evaluation plan, risks, and TODO checklist.
 - **PDF noise filtering**: classify chunks as `body`, `reference`, `metadata`, `numeric_table`, `formula`, or `low_text`, then retrieve only suitable chunk types for each query intent.
 - **Testing**: unit tests cover retrieval, chunk classification, prompt construction, LLM client behavior, and summary generation.
 
@@ -27,7 +28,7 @@ RAG Agent for Scientific Literature Analysis & Experiment Planning
 
 ## Current Status
 
-当前版本：**MVP 0.4**
+当前版本：**MVP 0.5**
 
 已完成：
 
@@ -36,6 +37,7 @@ RAG Agent for Scientific Literature Analysis & Experiment Planning
 - 关键词检索、本地 TF-IDF 向量检索、混合检索
 - DeepSeek API / OpenAI-compatible RAG 问答闭环
 - 论文结构化总结
+- 实验复现计划生成
 - chunk 内容类型识别与 PDF 噪声过滤
 - 40+ unit tests
 
@@ -55,7 +57,7 @@ PDF upload
   -> chunk type classification
   -> keyword / TF-IDF / hybrid retrieval
   -> RAG context construction
-  -> LLM answer generation
+  -> LLM answer / summary / reproduction plan generation
 ```
 
 核心模块：
@@ -70,6 +72,7 @@ src/
 ├── rag_qa.py            # RAG answer generation
 ├── llm_client.py        # OpenAI-compatible chat completion client
 ├── paper_summary.py     # structured paper summary
+├── reproduction_plan.py # experiment reproduction plan generation
 └── prompts.py           # prompt templates
 ```
 
@@ -107,7 +110,7 @@ streamlit run app.py
 
 ## LLM Configuration
 
-The app works without an API key for PDF parsing, chunking, and retrieval. To enable RAG answers and structured summaries, set an OpenAI-compatible API configuration.
+The app works without an API key for PDF parsing, chunking, and retrieval. To enable RAG answers, structured summaries, and reproduction plans, set an OpenAI-compatible API configuration.
 
 DeepSeek example:
 
@@ -138,7 +141,7 @@ python -m pytest
 Current local status:
 
 ```text
-48 passed
+51 passed locally
 ```
 
 ## Project Notes
@@ -150,7 +153,17 @@ This is a portfolio-oriented AI Agent project. It is designed to demonstrate the
 - retrieval
 - context construction
 - grounded LLM generation
+- structured paper summarization
+- reproduction planning
 - result traceability
 - PDF noise handling
 
 The current TF-IDF vector retrieval is a lightweight local baseline. It can be upgraded to embedding retrieval with sentence-transformers, Chroma, FAISS, or remote embedding APIs.
+
+## Resume Highlights
+
+- Built an end-to-end RAG Agent prototype for scientific paper analysis, covering PDF parsing, chunking, retrieval, context construction, LLM-based Q&A, structured summarization, and reproduction planning.
+- Implemented keyword retrieval, local TF-IDF vector retrieval, and hybrid retrieval as a lightweight baseline before introducing external embedding services.
+- Designed chunk-level content classification and noise filtering for PDF artifacts, including references, metadata, numeric tables, formulas, and low-text fragments.
+- Integrated OpenAI-compatible LLM APIs with environment-variable based configuration, supporting DeepSeek and OpenAI-style providers without hardcoding API keys.
+- Added unit tests for retrieval, chunk classification, prompt construction, LLM client configuration, paper summarization, and reproduction-plan generation.

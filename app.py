@@ -7,6 +7,7 @@ import streamlit as st
 
 from src.pdf_parser import extract_pdf_text
 from src.paper_summary import summarize_paper
+from src.reproduction_plan import generate_reproduction_plan
 from src.rag_context import build_rag_context, build_rag_prompt
 from src.rag_qa import answer_question
 from src.llm_client import LLMConfigError, LLMRequestError, load_llm_config
@@ -84,10 +85,10 @@ def render_text_block(text: str, max_height: int = 520) -> None:
 
 
 st.title("AI Research Assistant")
-st.caption("科研文献智能分析与复现 Agent - MVP 0.4")
+st.caption("科研文献智能分析与复现 Agent - MVP 0.5")
 
 st.markdown(
-    "上传一篇科研论文 PDF，完成文本提取、文本切分、内容检索、噪声过滤、结构化总结和基于论文片段的 RAG 问答。"
+    "上传一篇科研论文 PDF，完成文本提取、文本切分、内容检索、噪声过滤、结构化总结、复现计划生成和基于论文片段的 RAG 问答。"
 )
 
 uploaded_file = st.file_uploader("上传 PDF 论文", type=["pdf"])
@@ -141,6 +142,22 @@ if st.button("生成论文结构化总结"):
         st.warning(
             f"{exc}\n\n"
             "请先在启动 Streamlit 的 PowerShell 里设置 `LLM_API_KEY`、`LLM_BASE_URL` 和 `LLM_MODEL`。"
+        )
+    except LLMRequestError as exc:
+        st.error(str(exc))
+
+st.subheader("实验复现计划")
+plan_chars = st.slider("复现计划使用字符数", min_value=3000, max_value=24000, value=12000, step=1000)
+if st.button("生成实验复现计划"):
+    try:
+        config = load_llm_config()
+        with st.spinner("正在生成实验复现计划..."):
+            plan = generate_reproduction_plan(result.full_text, config=config, max_chars=plan_chars)
+        st.markdown(plan)
+    except LLMConfigError as exc:
+        st.warning(
+            f"{exc}\n\n"
+            "请先在启动 Streamlit 的 PowerShell 里设置 `DEEPSEEK_API_KEY` 或其他 OpenAI-compatible API 环境变量。"
         )
     except LLMRequestError as exc:
         st.error(str(exc))
