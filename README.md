@@ -170,6 +170,30 @@ This is a portfolio-oriented AI Agent project. It is designed to demonstrate the
 
 The current TF-IDF vector retrieval is a lightweight local baseline. It can be upgraded to embedding retrieval with sentence-transformers, Chroma, FAISS, or remote embedding APIs.
 
+## Known Limitations
+
+- **Semantic retrieval is still limited**: TF-IDF works as a transparent local baseline, but it cannot fully solve synonym matching, paraphrased questions, or Chinese queries over English papers.
+- **PDF layout noise remains challenging**: rule-based filtering reduces references, metadata, tables, and formulas, but complex multi-column layouts may still produce imperfect chunks.
+- **Citation is chunk/page-level only**: current answers can cite chunk IDs and source pages, but do not yet highlight exact evidence sentences.
+- **No persistent vector index yet**: retrieval is rebuilt in memory for each uploaded paper; this is fine for MVP demos, but not ideal for a paper library.
+- **LLM output still needs user review**: prompts restrict answers to retrieved context, but generated summaries and reproduction plans should be checked before being used in real research.
+
+## Roadmap
+
+| Stage | Goal | Status |
+|---|---|---|
+| MVP 0.1 | PDF upload, text extraction, page preview, TXT download | Done |
+| MVP 0.2 | Text chunking and keyword retrieval | Done |
+| MVP 0.3 | OpenAI-compatible LLM client and RAG Q&A | Done |
+| MVP 0.4 | TF-IDF vector retrieval and hybrid retrieval | Done |
+| MVP 0.5 | Structured summary, reproduction plan, PDF noise filtering | Done |
+| MVP 0.5+ | Page-aware evidence, citation-aware prompts, Streamlit caching | Done |
+| MVP 0.6 | Real embedding retrieval with optional local or API provider | Planned |
+| MVP 0.7 | Evidence sentence highlighting and citation navigation | Planned |
+| MVP 0.8 | Paper library mode and persistent vector index | Planned |
+
+See [docs/embedding_and_llm_plan.md](docs/embedding_and_llm_plan.md) for the retrieval and LLM upgrade plan.
+
 ## Resume Highlights
 
 - Built an end-to-end RAG Agent prototype for scientific paper analysis, covering PDF parsing, chunking, retrieval, context construction, LLM-based Q&A, structured summarization, and reproduction planning.
