@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from src.embeddings import EmbeddingProvider, HashingEmbeddingProvider
+from src.embeddings import EmbeddingProvider, get_default_embedding_provider
 from src.retriever import (
     RetrievalResult,
     fill_with_body_frontmatter,
@@ -24,7 +24,7 @@ def retrieve_semantic_chunks(
     if not query.strip() or not chunks:
         return []
 
-    active_provider = provider or HashingEmbeddingProvider()
+    active_provider = provider or get_default_embedding_provider()
     candidate_chunks = [chunk for chunk in chunks if should_include_chunk(query, chunk)]
     if not candidate_chunks:
         return []

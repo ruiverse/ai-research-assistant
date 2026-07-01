@@ -23,11 +23,12 @@
 - 实验复现计划生成
 - Streamlit PDF 解析与切分缓存
 - 可插拔 embedding provider 接口
+- 可选 OpenAI-compatible embedding API provider
 - 内存 dense vector index
 - 语义检索实验模式
 - 50+ 单元测试
 
-当前系统已经具备端到端 RAG 闭环，并加入了不依赖外部服务的 TF-IDF baseline 与 embedding-ready semantic retrieval 骨架。下一步重点是把默认 hashing provider 替换或扩展为真实 sentence-transformers / API embedding provider，同时继续保留关键词检索作为可解释 baseline。
+当前系统已经具备端到端 RAG 闭环，并加入了不依赖外部服务的 TF-IDF baseline、本地 hashing embedding baseline，以及可选 OpenAI-compatible embedding API provider。下一步重点是补充本地 sentence-transformers provider 或持久化向量索引，同时继续保留关键词检索作为可解释 baseline。
 
 ## Why Keep TF-IDF
 
@@ -79,7 +80,7 @@ def embed_texts(texts: list[str], provider: EmbeddingProvider) -> list[list[floa
 
 - 当前默认：本地 deterministic hashing provider
 - 本地 `sentence-transformers`
-- OpenAI-compatible embedding API
+- OpenAI-compatible embedding API（Done）
 - DeepSeek 或其他国产 embedding 服务
 - 轻量 mock embedding，用于单元测试
 
@@ -176,5 +177,6 @@ def retrieve_semantic_chunks(
 3. 先实现内存版 embedding vector index（Done）
 4. 在页面增加“语义检索实验”模式（Done）
 5. 为 embedding 检索补 mock-based unit tests（Done）
-6. 接入本地 sentence-transformers 或远程 embedding API
-7. 再评估是否引入 Chroma / FAISS 持久化
+6. 接入远程 OpenAI-compatible embedding API（Done）
+7. 接入可选本地 sentence-transformers provider
+8. 再评估是否引入 Chroma / FAISS 持久化

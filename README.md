@@ -10,7 +10,7 @@ RAG Agent for Scientific Literature Analysis & Experiment Planning
 - **PDF parsing**: extract full text and page-level text from research papers with PyMuPDF.
 - **Chunking**: split extracted text into overlapping chunks for retrieval.
 - **Retrieval**: support keyword retrieval, local TF-IDF vector retrieval, and hybrid retrieval.
-- **Embedding-ready semantic retrieval**: provide a pluggable embedding provider interface and in-memory dense vector search baseline.
+- **Embedding-ready semantic retrieval**: provide a pluggable embedding provider interface, local hashing baseline, optional OpenAI-compatible embedding API provider, and in-memory dense vector search.
 - **RAG Q&A**: generate grounded answers from retrieved paper chunks via OpenAI-compatible LLM APIs.
 - **Structured summary**: summarize research question, data, method, metrics, conclusions, and reproducibility challenges.
 - **Reproduction plan**: generate experiment reproduction goals, data preparation, environment setup, implementation steps, evaluation plan, risks, and TODO checklist.
@@ -40,6 +40,7 @@ RAG Agent for Scientific Literature Analysis & Experiment Planning
 - overlapping chunk 文本切分
 - 关键词检索、本地 TF-IDF 向量检索、混合检索
 - 可插拔 embedding provider 与语义检索实验模式
+- 可选 OpenAI-compatible embedding API 配置
 - DeepSeek API / OpenAI-compatible RAG 问答闭环
 - 论文结构化总结
 - 实验复现计划生成
@@ -144,6 +145,21 @@ python -m streamlit run app.py
 
 Do not commit API keys or `.env` files.
 
+## Embedding Configuration
+
+The semantic retrieval mode works locally by default with a deterministic hashing baseline, so it does not require network access or an API key.
+
+To explicitly enable an OpenAI-compatible embedding API, set:
+
+```powershell
+$env:EMBEDDING_API_KEY="your_embedding_api_key"
+$env:EMBEDDING_BASE_URL="https://api.openai.com/v1"
+$env:EMBEDDING_MODEL="text-embedding-3-small"
+python -m streamlit run app.py
+```
+
+If `EMBEDDING_API_KEY` or `EMBEDDING_MODEL` is not set, the app falls back to the local hashing provider.
+
 ## Tests
 
 ```powershell
@@ -153,7 +169,7 @@ python -m pytest
 Current local status:
 
 ```text
-61 tests passed locally
+67 tests passed locally
 ```
 
 ## Project Notes
@@ -164,6 +180,7 @@ This is a portfolio-oriented AI Agent project. It is designed to demonstrate the
 - chunking
 - retrieval
 - embedding-ready semantic retrieval
+- optional OpenAI-compatible embedding API provider
 - context construction
 - grounded LLM generation
 - structured paper summarization
@@ -194,7 +211,7 @@ The current TF-IDF vector retrieval is a lightweight local baseline. It can be u
 | MVP 0.4 | TF-IDF vector retrieval and hybrid retrieval | Done |
 | MVP 0.5 | Structured summary, reproduction plan, PDF noise filtering | Done |
 | MVP 0.5+ | Page-aware evidence, citation-aware prompts, Streamlit caching | Done |
-| MVP 0.6 | Pluggable embedding provider and semantic retrieval baseline | In progress |
+| MVP 0.6 | Pluggable embedding provider, semantic retrieval baseline, optional embedding API provider | In progress |
 | MVP 0.7 | Evidence sentence highlighting and citation navigation | Planned |
 | MVP 0.8 | Paper library mode and persistent vector index | Planned |
 
@@ -205,6 +222,7 @@ See [docs/embedding_and_llm_plan.md](docs/embedding_and_llm_plan.md) for the ret
 - Built an end-to-end RAG Agent prototype for scientific paper analysis, covering PDF parsing, chunking, retrieval, context construction, LLM-based Q&A, structured summarization, and reproduction planning.
 - Implemented keyword retrieval, local TF-IDF vector retrieval, and hybrid retrieval as a lightweight baseline before introducing external embedding services.
 - Added an embedding-ready semantic retrieval layer with provider abstraction and in-memory dense vector search.
+- Added an optional OpenAI-compatible embedding provider while keeping local retrieval available without API keys.
 - Designed chunk-level content classification and noise filtering for PDF artifacts, including references, metadata, numeric tables, formulas, and low-text fragments.
 - Added page-number provenance for retrieved chunks so answers can be traced back to source pages.
 - Added citation-aware RAG context and prompt rules to encourage source-backed answers.
