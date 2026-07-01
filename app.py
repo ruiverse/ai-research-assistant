@@ -12,6 +12,7 @@ from src.rag_context import build_rag_context, build_rag_prompt
 from src.rag_qa import answer_question
 from src.llm_client import LLMConfigError, LLMRequestError, load_llm_config
 from src.retriever import classify_chunk, retrieve_relevant_chunks
+from src.semantic_retriever import retrieve_semantic_chunks
 from src.text_splitter import split_page_texts
 from src.vector_retriever import retrieve_hybrid_chunks, retrieve_vector_chunks
 
@@ -272,7 +273,7 @@ with search_left:
 with mode_col:
     retrieval_mode = st.selectbox(
         "检索模式",
-        options=["混合检索", "关键词检索", "本地向量检索"],
+        options=["混合检索", "关键词检索", "本地向量检索", "语义检索实验"],
         index=0,
     )
 
@@ -284,6 +285,8 @@ if query:
         retrieval_results = retrieve_relevant_chunks(query=query, chunks=chunks, top_k=top_k)
     elif retrieval_mode == "本地向量检索":
         retrieval_results = retrieve_vector_chunks(query=query, chunks=chunks, top_k=top_k)
+    elif retrieval_mode == "语义检索实验":
+        retrieval_results = retrieve_semantic_chunks(query=query, chunks=chunks, top_k=top_k)
     else:
         retrieval_results = retrieve_hybrid_chunks(query=query, chunks=chunks, top_k=top_k)
 

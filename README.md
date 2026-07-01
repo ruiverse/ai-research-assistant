@@ -10,6 +10,7 @@ RAG Agent for Scientific Literature Analysis & Experiment Planning
 - **PDF parsing**: extract full text and page-level text from research papers with PyMuPDF.
 - **Chunking**: split extracted text into overlapping chunks for retrieval.
 - **Retrieval**: support keyword retrieval, local TF-IDF vector retrieval, and hybrid retrieval.
+- **Embedding-ready semantic retrieval**: provide a pluggable embedding provider interface and in-memory dense vector search baseline.
 - **RAG Q&A**: generate grounded answers from retrieved paper chunks via OpenAI-compatible LLM APIs.
 - **Structured summary**: summarize research question, data, method, metrics, conclusions, and reproducibility challenges.
 - **Reproduction plan**: generate experiment reproduction goals, data preparation, environment setup, implementation steps, evaluation plan, risks, and TODO checklist.
@@ -38,6 +39,7 @@ RAG Agent for Scientific Literature Analysis & Experiment Planning
 - PDF 上传与文本提取
 - overlapping chunk 文本切分
 - 关键词检索、本地 TF-IDF 向量检索、混合检索
+- 可插拔 embedding provider 与语义检索实验模式
 - DeepSeek API / OpenAI-compatible RAG 问答闭环
 - 论文结构化总结
 - 实验复现计划生成
@@ -49,7 +51,7 @@ RAG Agent for Scientific Literature Analysis & Experiment Planning
 
 后续计划：
 
-- 接入真实 embedding 检索
+- 接入 sentence-transformers 或远程 embedding API
 - 增加引用跳转和证据高亮
 - 优化 Streamlit 页面与截图展示
 - 增加工具调用模块，例如遥感影像元数据读取
@@ -62,7 +64,7 @@ PDF upload
   -> overlapping chunk splitting
   -> chunk type classification
   -> page-aware evidence tracking
-  -> keyword / TF-IDF / hybrid retrieval
+  -> keyword / TF-IDF / semantic / hybrid retrieval
   -> RAG context construction
   -> citation-aware LLM answer / summary / reproduction plan generation
 ```
@@ -75,6 +77,9 @@ src/
 ├── text_splitter.py     # overlapping chunk splitting
 ├── retriever.py         # keyword retrieval + chunk classification
 ├── vector_retriever.py  # local TF-IDF vector retrieval
+├── embeddings.py        # pluggable embedding provider interface
+├── vector_store.py      # in-memory dense vector search
+├── semantic_retriever.py # embedding-ready semantic retrieval
 ├── rag_context.py       # RAG context and prompt construction
 ├── rag_qa.py            # RAG answer generation
 ├── llm_client.py        # OpenAI-compatible chat completion client
@@ -148,7 +153,7 @@ python -m pytest
 Current local status:
 
 ```text
-53 tests passed locally
+61 tests passed locally
 ```
 
 ## Project Notes
@@ -158,6 +163,7 @@ This is a portfolio-oriented AI Agent project. It is designed to demonstrate the
 - document parsing
 - chunking
 - retrieval
+- embedding-ready semantic retrieval
 - context construction
 - grounded LLM generation
 - structured paper summarization
@@ -188,7 +194,7 @@ The current TF-IDF vector retrieval is a lightweight local baseline. It can be u
 | MVP 0.4 | TF-IDF vector retrieval and hybrid retrieval | Done |
 | MVP 0.5 | Structured summary, reproduction plan, PDF noise filtering | Done |
 | MVP 0.5+ | Page-aware evidence, citation-aware prompts, Streamlit caching | Done |
-| MVP 0.6 | Real embedding retrieval with optional local or API provider | Planned |
+| MVP 0.6 | Pluggable embedding provider and semantic retrieval baseline | In progress |
 | MVP 0.7 | Evidence sentence highlighting and citation navigation | Planned |
 | MVP 0.8 | Paper library mode and persistent vector index | Planned |
 
@@ -198,6 +204,7 @@ See [docs/embedding_and_llm_plan.md](docs/embedding_and_llm_plan.md) for the ret
 
 - Built an end-to-end RAG Agent prototype for scientific paper analysis, covering PDF parsing, chunking, retrieval, context construction, LLM-based Q&A, structured summarization, and reproduction planning.
 - Implemented keyword retrieval, local TF-IDF vector retrieval, and hybrid retrieval as a lightweight baseline before introducing external embedding services.
+- Added an embedding-ready semantic retrieval layer with provider abstraction and in-memory dense vector search.
 - Designed chunk-level content classification and noise filtering for PDF artifacts, including references, metadata, numeric tables, formulas, and low-text fragments.
 - Added page-number provenance for retrieved chunks so answers can be traced back to source pages.
 - Added citation-aware RAG context and prompt rules to encourage source-backed answers.

@@ -22,9 +22,12 @@
 - 论文结构化总结
 - 实验复现计划生成
 - Streamlit PDF 解析与切分缓存
+- 可插拔 embedding provider 接口
+- 内存 dense vector index
+- 语义检索实验模式
 - 50+ 单元测试
 
-当前系统已经具备端到端 RAG 闭环，并加入了一个不依赖外部服务的本地 TF-IDF 检索 baseline。下一步重点是把检索层升级为可插拔 embedding retrieval，同时继续保留关键词检索作为可解释 baseline。
+当前系统已经具备端到端 RAG 闭环，并加入了不依赖外部服务的 TF-IDF baseline 与 embedding-ready semantic retrieval 骨架。下一步重点是把默认 hashing provider 替换或扩展为真实 sentence-transformers / API embedding provider，同时继续保留关键词检索作为可解释 baseline。
 
 ## Why Keep TF-IDF
 
@@ -45,9 +48,9 @@ TF-IDF 并不是最终方案，但适合 MVP 阶段：
 
 ## MVP 0.6: Embedding Retrieval
 
-目标：新增真正的语义检索能力，同时保持检索接口稳定。
+目标：新增可替换的语义检索能力，同时保持检索接口稳定。
 
-建议新增模块：
+已新增模块：
 
 ```text
 src/
@@ -74,6 +77,7 @@ def embed_texts(texts: list[str], provider: EmbeddingProvider) -> list[list[floa
 
 可选实现：
 
+- 当前默认：本地 deterministic hashing provider
 - 本地 `sentence-transformers`
 - OpenAI-compatible embedding API
 - DeepSeek 或其他国产 embedding 服务
@@ -168,8 +172,9 @@ def retrieve_semantic_chunks(
 ## Recommended Next Steps
 
 1. 保留 TF-IDF 和关键词检索作为 baseline
-2. 新增 embedding provider 抽象
-3. 先实现内存版 embedding vector index
-4. 在页面增加“语义检索”模式
-5. 为 embedding 检索补 mock-based unit tests
-6. 再评估是否引入 Chroma / FAISS 持久化
+2. 新增 embedding provider 抽象（Done）
+3. 先实现内存版 embedding vector index（Done）
+4. 在页面增加“语义检索实验”模式（Done）
+5. 为 embedding 检索补 mock-based unit tests（Done）
+6. 接入本地 sentence-transformers 或远程 embedding API
+7. 再评估是否引入 Chroma / FAISS 持久化
