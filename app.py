@@ -121,6 +121,19 @@ def render_text_block(text: str, max_height: int = 520) -> None:
         unsafe_allow_html=True,
     )
 
+
+cache_data = st.cache_data if hasattr(st, "cache_data") else st.experimental_memo
+
+
+@cache_data(show_spinner=False)
+def parse_and_chunk_pdf(pdf_bytes: bytes):
+    """Parse a PDF and cache chunking results across Streamlit reruns."""
+
+    parsed_pdf = extract_pdf_text(BytesIO(pdf_bytes))
+    parsed_chunks = split_page_texts(parsed_pdf.pages)
+    return parsed_pdf, parsed_chunks
+
+
 st.sidebar.title("AI Research Assistant")
 st.sidebar.caption("MVP 0.5")
 st.sidebar.markdown(
@@ -164,12 +177,10 @@ if uploaded_file is None:
 pdf_bytes = uploaded_file.read()
 
 try:
-    result = extract_pdf_text(BytesIO(pdf_bytes))
+    result, chunks = parse_and_chunk_pdf(pdf_bytes)
 except Exception as exc:  # pragma: no cover - Streamlit UI guard
     st.error(f"PDF 解析失败：{exc}")
     st.stop()
-
-chunks = split_page_texts(result.pages)
 
 st.markdown(
     """

@@ -4,6 +4,19 @@ from src.prompts import RAG_QA_PROMPT
 from src.retriever import RetrievalResult
 
 
+def format_chunk_source(chunk_id: int, page_numbers: tuple[int, ...] = ()) -> str:
+    """Format a chunk source label for context and answer citations."""
+
+    if not page_numbers:
+        return f"Chunk {chunk_id}, Page unknown"
+
+    if len(page_numbers) == 1:
+        return f"Chunk {chunk_id}, Page {page_numbers[0]}"
+
+    pages = ", ".join(str(page) for page in page_numbers)
+    return f"Chunk {chunk_id}, Pages {pages}"
+
+
 def build_rag_context(results: list[RetrievalResult], max_chars: int = 4000) -> str:
     """Format retrieved chunks as bounded context for a future LLM answer step."""
 
@@ -14,12 +27,8 @@ def build_rag_context(results: list[RetrievalResult], max_chars: int = 4000) -> 
     used_chars = 0
 
     for item in results:
-        page_label = (
-            "pages=" + ",".join(str(page) for page in item.chunk.page_numbers)
-            if item.chunk.page_numbers
-            else "pages=unknown"
-        )
-        header = f"[Chunk {item.chunk.chunk_id} | {page_label} | score={item.score:.2f}]"
+        source_label = format_chunk_source(item.chunk.chunk_id, item.chunk.page_numbers)
+        header = f"[{source_label} | score={item.score:.2f}]"
         body = item.chunk.text.strip()
         block = f"{header}\n{body}"
 

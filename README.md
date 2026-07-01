@@ -15,6 +15,8 @@ RAG Agent for Scientific Literature Analysis & Experiment Planning
 - **Reproduction plan**: generate experiment reproduction goals, data preparation, environment setup, implementation steps, evaluation plan, risks, and TODO checklist.
 - **PDF noise filtering**: classify chunks as `body`, `reference`, `metadata`, `numeric_table`, `formula`, or `low_text`, then retrieve only suitable chunk types for each query intent.
 - **Page-aware evidence**: keep page-number provenance for chunks and include it in retrieval results and RAG context.
+- **Citation-aware answers**: guide RAG answers to cite sources with labels such as `[Chunk 3, Page 2]`.
+- **Streamlit caching**: cache PDF parsing and chunking results across page reruns.
 - **Testing**: unit tests cover retrieval, chunk classification, prompt construction, LLM client behavior, and summary generation.
 
 ## Why This Project
@@ -41,6 +43,8 @@ RAG Agent for Scientific Literature Analysis & Experiment Planning
 - 实验复现计划生成
 - chunk 内容类型识别与 PDF 噪声过滤
 - chunk 页码来源追踪
+- RAG 回答引用格式约束
+- PDF 解析与切分缓存
 - 50+ unit tests
 
 后续计划：
@@ -60,7 +64,7 @@ PDF upload
   -> page-aware evidence tracking
   -> keyword / TF-IDF / hybrid retrieval
   -> RAG context construction
-  -> LLM answer / summary / reproduction plan generation
+  -> citation-aware LLM answer / summary / reproduction plan generation
 ```
 
 核心模块：
@@ -144,7 +148,7 @@ python -m pytest
 Current local status:
 
 ```text
-52 tests passed locally
+53 tests passed locally
 ```
 
 ## Project Notes
@@ -160,6 +164,8 @@ This is a portfolio-oriented AI Agent project. It is designed to demonstrate the
 - reproduction planning
 - result traceability
 - page-aware evidence tracking
+- citation-aware RAG answers
+- Streamlit parsing/chunking cache
 - PDF noise handling
 
 The current TF-IDF vector retrieval is a lightweight local baseline. It can be upgraded to embedding retrieval with sentence-transformers, Chroma, FAISS, or remote embedding APIs.
@@ -170,5 +176,6 @@ The current TF-IDF vector retrieval is a lightweight local baseline. It can be u
 - Implemented keyword retrieval, local TF-IDF vector retrieval, and hybrid retrieval as a lightweight baseline before introducing external embedding services.
 - Designed chunk-level content classification and noise filtering for PDF artifacts, including references, metadata, numeric tables, formulas, and low-text fragments.
 - Added page-number provenance for retrieved chunks so answers can be traced back to source pages.
+- Added citation-aware RAG context and prompt rules to encourage source-backed answers.
 - Integrated OpenAI-compatible LLM APIs with environment-variable based configuration, supporting DeepSeek and OpenAI-style providers without hardcoding API keys.
 - Added unit tests for retrieval, chunk classification, prompt construction, LLM client configuration, paper summarization, and reproduction-plan generation.
